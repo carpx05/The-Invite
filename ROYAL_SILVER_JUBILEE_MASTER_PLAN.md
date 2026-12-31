@@ -1,6 +1,6 @@
 # The Royal Silver Jubilee: Master Plan
 
-Status: **approved. Phase 1 built**; awaiting your review and a test on a real phone.
+Status: **Place 1 still rendered (`renders/place-path.png`), awaiting your approval of the realism** before its camera move.  Pre-rendering confirmed.
 Source brief: [plan.md](plan.md). Assets to supply: [ASSET_GUIDE.md](ASSET_GUIDE.md). Details to fill in: `.env` (template: [.env.example](.env.example)).
 
 ## 0. Current state and proposed changes to the brief
@@ -10,7 +10,7 @@ The repository holds only `README.md` and the brief. Node 24, npm 11 and pnpm 10
 | # | Proposal | Reason |
 |---|----------|--------|
 | 1 | Build a plain, readable invitation **first** (phase 1), then layer 3D on top | You have something sendable at every point, and it doubles as the fallback |
-| 2 | Stylised, jewel-box palace with baked lighting, not photorealism | Photoreal interiors in real time will not hold up on mid-range Android inside WhatsApp |
+| 2 | Photorealistic places, rendered in advance and played back | Gets path-traced light and detail onto ordinary phones; real-time 3D cannot |
 | 3 | A night-time palace: dark stone, pools of warm light, haze | Looks richer than a bright hall and hides low detail cheaply |
 | 4 | Replace Framer Motion with CSS transitions | GSAP already covers animation; one less dependency |
 | 5 | Stories-like flow: one tap to enter, then scroll; "Skip to invitation" always visible | Older relatives must reach the date and venue in one tap |
@@ -51,88 +51,78 @@ One page covers all four functions across four days. Dates, times and places com
 
 **Typography** (all free under the SIL Open Font License, self-hosted): Cormorant Garamond for titles, Inter or Jost for details, Tiro Devanagari Hindi for sparing accents. Any Sanskrit or Hindi line is approved by your family before it ships.
 
-**Lighting:** warm key light from behind openings, cool low fill, baked shadows, restrained bloom on desktop only.
+**Lighting:** each place has its own time of day (see the storyboard), path-traced, with restrained glow.
 
-**References by scene** (search terms for a mood board):
+**References by place** (search terms for a mood board): Mehrangarh Fort doors; South Indian and Rajasthani temple mandaps; Udaipur haveli courtyards; Mughal garden pavilions; Sheesh Mahal and Amber Fort halls at night.
 
-| Scene | Reference |
-|-------|-----------|
-| 1 Arrival | City Palace Jaipur, Peacock Gate; Mehrangarh doors |
-| 2 Hall | Sheesh Mahal mirror work; Amber Fort pillared halls |
-| 3 The 25 | Luxury watch and jewellery campaign on a dark plinth |
-| 4 Memories | Royal portrait galleries; archival albums |
-| 5 Invitation | Letterpress and foil stationery; wax seals |
-| 6 Courtyard | Udaipur courtyards at night with marigold and diyas |
+## B and E. Storyboard: a journey through four places
 
-## B and E. Storyboard and animation timeline
+The guest travels from place to place. Each place belongs to one event and shows that event's date, time, venue, map and calendar link as real text.
 
-Portrait camera is the primary composition; desktop widens the field of view and adds cursor parallax.
+| Stop | Place | What is in it | Light |
+|------|-------|---------------|-------|
+| Arrival | Palace doors | Carved doors, emblem, names, "Enter the Celebration" | Dusk, warm light at the seam |
+| Place 1: Ramayan Path | Temple mandap | Carved pillars, brass lamps, marigold strings, a cloth-covered book stand. Deity images only if your family asks for them | Quiet dawn |
+| Place 2: Haldi | Sunlit courtyard | Yellow drapes, marigolds, brass bowls of haldi, low seats | Bright late morning |
+| Place 3: Mehendi | Garden pavilion | Green and rose drapes, cushions, lanterns, planting | Golden afternoon |
+| Place 4: Celebration | Royal hall at night | Stage, garlands, chandeliers, cake, the silver 25 | Night, warm and grand |
+| Memories and farewell | Gallery, then courtyard | Photographs, closing words, RSVP, contact, share | Lamps and a few fireworks |
 
-| Scene | Trigger | Camera | Objects | Duration / easing | Exit |
-|-------|---------|--------|---------|-------------------|------|
-| 0 Loader | Page load | none | Emblem draws itself in gold line | Until scene 1 ready; text readable at once | Fade |
-| 1 Arrival | Idle | Slow 2% breathing push | Dust drifts, light leaks at door seam | Loop | Tap "Enter the Celebration" |
-| 1 Doors | Tap | Dolly to the threshold | Doors swing 100°, light swells, dust pushed outward | 3.5 s, `power2.inOut` | Light fills frame, then reveals hall |
-| 2 Hall | After doors | Travel down the nave, slight upward tilt | Chandeliers light in sequence; headline, then names, line by line | 6 s, `power1.inOut`, skippable | Scroll |
-| 3 The 25 | Scroll | 40° orbit, scroll-scrubbed | 25 rises and catches a moving highlight; "25 years / 300 months / countless memories" | Scroll-linked, `none` | Camera passes through the numeral |
-| 4 Memories | Scroll | Lateral glide along gallery | Framed photos with parallax; tap to enlarge, swipe | Scroll-linked | Gallery ends at a pedestal |
-| 5 Invitation | Scroll | Settle, straight on | Seal breaks, card unfolds with the four functions in order; **details are real HTML text** | 2.5 s, `power3.out` | Scroll |
-| 6 Courtyard | Scroll | Crane up to the night sky | Diyas light, petals, a few fireworks, final emblem, action buttons | 5 s, `sine.out` | End |
+| Moment | Trigger | Motion | Duration |
+|--------|---------|--------|----------|
+| Doors open | Tap | Camera moves through the doors | about 4 s |
+| Between places | Swipe or "Next" | A single camera move from one place to the next | 4 to 6 s, skippable |
+| Within a place | Idle | Flames, petals and dust drawn live over the render | Loop |
 
-Emotional arc: anticipation, awe, the couple, the milestone, memory, invitation, welcome.
-
-With reduced motion on, camera moves become cross-fades and particles stop.
+A menu jumps straight to any event, and "Skip to invitation" stays visible. With reduced motion on, places cross-fade as still images.
 
 ## C. Technical architecture
 
-| Need | Choice | Why |
-|------|--------|-----|
-| Framework | Next.js 16, static export | Static hosting, real meta tags for WhatsApp previews |
-| Language / style | TypeScript, Tailwind CSS 4 | As briefed |
-| 3D | Three.js, React Three Fiber 9, Drei 10 | As briefed |
-| Animation | GSAP 3 with ScrollTrigger | One timeline system for camera, objects and text |
-| Scroll | Lenis on desktop; native scroll on touch | Native scroll is more reliable in in-app browsers |
-| State | Small Zustand store: scene, quality tier, sound | Readable inside and outside the canvas |
-| Audio | One HTML audio element, off by default | No library needed |
+**Proposed change: pre-render the places.** The phase 2 look test showed that 3D drawn on the phone looks smooth and simple. Instead, each place is built in Blender, rendered on your PC with its path tracer, and played on the site as a still image plus a short camera-move video.
 
-- **One canvas** fixed behind the HTML. All text and buttons are HTML above it.
-- **Scene manager** mounts only the current and next scene and disposes the rest.
-- **Ownership rule:** GSAP drives anything in 3D and scroll; CSS drives UI hover and modal states.
-- **Render on demand** when a scene is still; pause when the tab is hidden.
+| | Pre-rendered (proposed) | Real-time (phase 2 test) |
+|---|---|---|
+| Realism | Far higher: true soft shadows, reflections, bounced light | Limited |
+| Weak phones | Plays like any video | Must be cut down |
+| Look around freely | No, the camera path is fixed | Small parallax possible |
+| Download | Larger, a few MB per place | Small |
+| Changes | Re-render the place | Instant |
 
-## D. 3D asset requirements
+Realism also depends on the models. Scripted architecture is combined with free CC0 scanned textures, lighting and props (Poly Haven, ambientCG). Fine carving may still need licensed models. The PC has an RTX 3050 Ti with 4 GB of video memory, which limits scene size; render time is unknown until the first test.
 
-| Asset | Source | Complexity | Target (mobile) | Optimisation |
-|-------|--------|-----------|-----------------|--------------|
-| Doors | Custom in code, carved detail from normal maps; or licensed model | High | 600 KB | Draco/Meshopt, KTX2 |
-| Pillars, arches, ceiling | Custom modular kit in code; or licensed model | High | 900 KB | Instancing, baked light |
-| Marble floor | CC0 texture (ambientCG, Poly Haven) | Low | 200 KB | Tiled KTX2, fake reflection |
-| Chandeliers | Licensed model, or code with instanced crystals | Medium | 300 KB | Instancing, no real refraction |
-| Number 25 | Custom, extruded from font outline with ornament | Medium | 250 KB | Env map only |
-| Invitation card, seal | Custom | Medium | 150 KB | Text stays in HTML |
-| Emblem | Custom SVG, extruded for 3D | Medium | 30 KB | One source for favicon, seal, loader |
-| Photo frames | Custom | Low | 80 KB | One mesh, instanced |
-| Florals, diyas | Licensed or AI-generated, billboards where possible | Medium | 300 KB | Instancing |
-| Dust, petals, fireworks | Shader particles | Medium | ~0 | Count scales with tier |
-| Environment map | Poly Haven HDRI, CC0 | Low | 150 KB | 512 px on mobile |
+| Need | Choice |
+|------|--------|
+| Site | Next.js 16 static export, TypeScript, Tailwind CSS 4 |
+| Places | Blender scenes built by scripts in `scripts/blender/`, rendered with Cycles |
+| Playback | HTML video, muted and inline, with a still image as poster and fallback |
+| Live effects | A light canvas layer for flames, petals and dust |
+| Video processing | ffmpeg |
+| Text | Real HTML over the pictures |
 
-**The main risk is ornament quality.** I can generate architecture in code, but it will not match a skilled 3D artist's carving. If the phase 2 look test falls short, the options are (a) buy or download licensed models, (b) use an AI 3D tool for single ornaments (not whole halls), or (c) use pre-rendered or painted backdrops with 3D foreground. Every third-party asset is logged in `CREDITS.md` with its licence.
+Two renders per place: portrait for phones and landscape for desktop. Only the current and next place are loaded.
+
+## D. Asset requirements per place
+
+| Asset | Source | Target size (phone) |
+|-------|--------|---------------------|
+| Architecture | Scripted in Blender, or licensed model | in the render |
+| Textures and environment light | Poly Haven, ambientCG (CC0) | in the render |
+| Props | CC0 or licensed models | in the render |
+| Still image | Rendered | under 300 KB |
+| Camera-move video | Rendered | under 2.5 MB |
+
+Every third-party asset is logged in `CREDITS.md` with its licence.
 
 ## F. Mobile architecture
 
-| Setting | Desktop (high) | Mobile (balanced) | Fallback (lite) |
-|---------|----------------|-------------------|-----------------|
-| Pixel ratio | up to 2 | up to 1.5 | n/a |
-| Shadows | soft, live on hero objects | baked only | n/a |
-| Post effects | bloom, vignette | vignette in CSS | n/a |
-| Particles | 3000 | 600 | CSS only |
-| Textures | 2K | 1K | stills |
-| 3D | full | portrait camera, reduced meshes | layered images and video-free parallax |
+| | Desktop | Phone | Fallback |
+|---|---------|-------|----------|
+| Picture | Landscape, 1920 x 1080 | Portrait, 1080 x 1920 stills, 720 x 1280 video | Stills only |
+| Live effects | Full | Reduced | None |
 
-- **Detection:** WebGL2 support, GPU tier, device memory where available, then a live frame-rate monitor that steps quality down.
-- **Lite** also covers WebGL context loss, data saver and very low frame rates.
-- **Portrait:** separate camera positions per scene, `svh` units, safe-area insets, 44 px targets, actions in thumb reach.
-- **WhatsApp browser:** no reliance on fullscreen, motion sensors or autoplay; `.ics` and image downloads may fail there, so show an "Open in browser" hint beside them.
+- **Fallback** applies with data saver, reduced motion, or a video that will not play.
+- **Portrait** is composed and rendered separately, not cropped from desktop.
+- **WhatsApp browser:** video starts only after the guest's tap; no reliance on fullscreen or motion sensors.
 
 ## G. Project structure
 
@@ -140,8 +130,8 @@ With reduced motion on, camera moves become cross-fades and particles stop.
 app/                 layout, page, metadata
 components/ui/       buttons, sound toggle, modal, loader
 components/sections/ one HTML overlay per scene
-components/three/    Canvas, SceneManager, shared materials, particles
-components/three/scenes/  Entrance, Hall, Jubilee, Gallery, Invitation, Courtyard
+components/journey/  place player, transitions, live effects
+scripts/blender/     one scene script per place
 lib/                 animation, quality tiers, calendar, whatsapp, maps, guest name
 .env                 names, places, numbers, dates (kept out of git)
 personal-md/         family notes and preferences (kept out of git)
@@ -154,10 +144,10 @@ scripts/             image and model optimisation
 ## H. Performance strategy
 
 - Invitation text readable before any 3D loads: under 200 KB of JavaScript and under 2.5 s to largest paint on 4G.
-- 3D code and each scene load lazily; the next scene preloads during the current one.
-- Mobile 3D assets: under 2 MB to enter, under 10 MB in total including photos.
-- Photos served as AVIF/WebP in several sizes; models compressed with Meshopt or Draco; textures as KTX2.
-- Target 30 to 60 fps, stable first.
+- Each place loads lazily; the next one preloads during the current one.
+- On phones: under 1 MB to enter, about 15 MB for the whole journey including photos.
+- Photos and stills served as WebP in several sizes; video as H.264 for the widest support.
+- Video plays without stutter on a budget Android phone.
 
 ## I. Deployment and privacy
 
@@ -177,7 +167,7 @@ scripts/             image and model optimisation
 - [ ] Link preview shows the right image and title
 - [ ] Throttled 3G/4G: details appear before 3D
 - [ ] Tap, swipe, back button; no horizontal overflow
-- [ ] 3D: context loss, tab switching, quality step-down, heat after 3 minutes
+- [ ] Video: plays inline on iPhone, still-image fallback, tab switching, heat after 3 minutes
 - [ ] Sound: off by default, toggle works, complete without it
 - [ ] RSVP message, calendar entry (time zone), map pin, share sheet
 - [ ] Keyboard only, reduced motion, contrast
@@ -189,20 +179,20 @@ See [ASSET_GUIDE.md](ASSET_GUIDE.md).
 
 ## L. Roadmap
 
-Each phase ends with a build, a browser check and your review. Phone testing needs your devices.
+One place at a time. Each is approved before the next starts.
 
-| Phase | Deliverables | Needs from you | Complexity | Done when |
-|-------|--------------|----------------|-----------|-----------|
-| 1 Foundation + plain invitation | Project, design tokens, `.env` config, four-function schedule, RSVP, calendar, maps, share | Names, event details, WhatsApp number (placeholders work to start) | Low-medium | Every button works on a phone |
-| 2 Look test + asset pipeline | Canvas, quality tiers, one pillar bay with lighting, optimise scripts | Approve the look or choose an asset route | High | Look approved, 30+ fps on your phone |
-| 3 Entrance and doors | Scene 1, loader, sound toggle | Emblem initials, music | High | Tap opens doors smoothly |
-| 4 Palace reveal | Scene 2 with names | Correct spelling of names | High | Readable in portrait |
-| 5 The 25 | Scene 3 | Wedding date | Medium | Reads instantly, stable fps |
-| 6 Memories | Scene 4 gallery | Photos and captions | Medium | Swipe and enlarge work |
-| 7 Invitation card | Scene 5 unfold around the phase 1 text | Final wording | Medium | Legible without zoom |
-| 8 Finale | Scene 6 and actions | none | Medium | All actions work |
-| 9 Mobile optimisation | Tier tuning, lite mode | Test on family phones | Medium-high | Meets section H |
-| 10 Polish and deploy | Preview image, favicon, live URL | Vercel account | Low-medium | Checklist J passes |
+| Phase | Deliverables | Needs from you | Done when |
+|-------|--------------|----------------|-----------|
+| 1 Plain invitation | **Done** | Details in `.env` | Every button works on a phone |
+| 2 Real-time look test | **Done**, superseded by pre-rendering | | |
+| 3 Place 1: Ramayan Path | Render tools, one realistic still, then its camera move and event card | Permission to install Blender and ffmpeg | You approve the realism |
+| 4 Place 2: Haldi | Scene and transition from place 1 | Approval | Approved on your phone |
+| 5 Place 3: Mehendi | Scene and transition | Approval | Approved on your phone |
+| 6 Place 4: Celebration | Scene, silver 25, transition | Approval | Approved on your phone |
+| 7 Arrival | Palace doors, emblem, sound toggle | Initials, music | Tap opens the doors |
+| 8 Memories and farewell | Gallery, closing, actions | Photos and captions | Swipe and actions work |
+| 9 Optimise and test | Sizes, fallbacks, phones | Family phones | Checklist J passes |
+| 10 Deploy | Preview image, live URL | Vercel account | Link works in WhatsApp |
 
 ## Open questions
 

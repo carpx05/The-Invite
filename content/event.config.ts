@@ -25,7 +25,7 @@ export const eventConfig = {
   couple: {
     father: env("FATHER_NAME", "[FATHER'S NAME]"),
     mother: env("MOTHER_NAME", "[MOTHER'S NAME]"),
-    initials: [env("FATHER_INITIAL", "[F]"), env("MOTHER_INITIAL", "[M]")],
+    initials: [env("MOTHER_INITIAL", "[M]"), env("FATHER_INITIAL", "[F]")],
     weddingDate: env("WEDDING_DATE", "[DATE]"),
   },
 

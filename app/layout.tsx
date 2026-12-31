@@ -9,7 +9,7 @@ const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500"
 const jost = Jost({ subsets: ["latin"], variable: "--font-jost" });
 
 const { father, mother } = eventConfig.couple;
-const names = isFilled(father) && isFilled(mother) ? `${father} & ${mother}` : "Our Parents";
+const names = isFilled(father) && isFilled(mother) ? `${mother} & ${father}` : "Our Parents";
 const title = `The Silver Jubilee of ${names}`;
 const description = "An invitation to celebrate 25 years of love and togetherness.";
 

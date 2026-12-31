@@ -2,7 +2,7 @@ import { isFilled } from "@/lib/event";
 
 /** Temporary crest. The bespoke emblem arrives in phase 3. */
 export function Emblem({ initials, className }: { initials: string[]; className?: string }) {
-  const [a, b] = initials.map((v, i) => (isFilled(v) ? v : ["F", "M"][i]));
+  const [a, b] = initials.map((v, i) => (isFilled(v) ? v : ["M", "F"][i]));
   return (
     <svg viewBox="0 0 120 120" className={className} role="img" aria-label={`Emblem with initials ${a} and ${b}`}>
       <g fill="none" stroke="currentColor">

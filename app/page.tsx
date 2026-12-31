@@ -3,28 +3,13 @@ import { Emblem } from "@/components/Emblem";
 import { GuestGreeting } from "@/components/GuestGreeting";
 import { ShareButton } from "@/components/ShareButton";
 import { eventConfig } from "@/content/event.config";
-import { calendarUrl, formatDate, formatWhen, isFilled, mapsUrl, whatsappUrl } from "@/lib/event";
+import { schedule } from "@/lib/schedule";
+import { formatDate, isFilled, mapsUrl, whatsappUrl } from "@/lib/event";
 
-const { couple, events, mainEventKey, rsvp, timeZone, wording } = eventConfig;
-const title = `Silver Jubilee of ${couple.father} & ${couple.mother}`;
+const { couple, events, mainEventKey, rsvp, wording } = eventConfig;
+const title = `Silver Jubilee of ${couple.mother} & ${couple.father}`;
 const replyBy = formatDate(rsvp.replyBy);
 const mainDate = formatDate(events.find((e) => e.key === mainEventKey)?.date ?? "");
-
-const schedule = events.map((e) => {
-  return {
-    ...e,
-    when: formatWhen(e),
-    calendar: calendarUrl({
-      title: `${e.title}: ${couple.father} & ${couple.mother}`,
-      date: e.date,
-      startTime: e.startTime,
-      endDate: e.endDate,
-      endTime: e.endTime,
-      timeZone,
-      location: [e.venue.name, e.venue.address].filter(isFilled).join(", "),
-    }),
-  };
-});
 
 const rsvpLink = whatsappUrl(
   rsvp.whatsappNumber,
@@ -43,9 +28,9 @@ export default function Page() {
         <p className="text-xs uppercase tracking-[0.35em] text-gold">An invitation to celebrate</p>
         <h1 className="font-title text-4xl leading-tight text-champagne">25 years of love &amp; togetherness</h1>
         <p className="font-title text-3xl">
-          {couple.father}
-          <span className="block py-1 text-xl text-gold">&amp;</span>
           {couple.mother}
+          <span className="block py-1 text-xl text-gold">&amp;</span>
+          {couple.father}
         </p>
         {mainDate && <p className="text-sm uppercase tracking-[0.25em] text-gold">{mainDate.long}</p>}
         <a href="#invitation" className="btn btn-primary">View the invitation</a>
@@ -55,7 +40,7 @@ export default function Page() {
         <div className={`${section} border border-gold bg-ivory py-12 text-ink shadow-2xl outline outline-1 outline-offset-[-8px] outline-gold/60`}>
           <h2 id="invitation-heading" className="font-title text-xl leading-relaxed">{wording.invitation}</h2>
           <p className="mt-5 font-title text-3xl text-burgundy">
-            {couple.father} &amp; {couple.mother}
+            {couple.mother} &amp; {couple.father}
           </p>
           <p className="mt-4 text-xs uppercase tracking-[0.25em]">25 years of love and togetherness</p>
           <h3 className="mt-10 w-full border-t border-gold/50 pt-8 text-xs uppercase tracking-[0.3em] text-burgundy">

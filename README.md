@@ -15,3 +15,13 @@ npm run build      # static site in out/
 ```
 
 Personalised link: add `?to=Sharma+Family` to the address.
+
+3D look test: `/look-test` (add `?q=high`, `balanced` or `lite` to force a quality level).
+
+## Rendering the places (needs Blender)
+
+```
+python scripts/blender/fetch_assets.py
+blender -b -P scripts/blender/place_path.py            # full quality, into renders/
+blender -b -P scripts/blender/place_path.py -- 35 40   # quick draft: size %, samples
+```
