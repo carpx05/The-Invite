@@ -26,6 +26,7 @@ type Props = {
   footer: ReactNode;
 };
 type Phase = "invite" | "walking" | "arrived";
+type Track = "invite" | "walk";
 
 const noSubscribe = () => () => {};
 const prefersStill = () =>
@@ -42,11 +43,43 @@ export function Journey({ stops, names, wording, celebrations, footer }: Props) 
   const still = useSyncExternalStore(noSubscribe, prefersStill, () => false);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
+  const music = useRef<Partial<Record<Track, HTMLAudioElement | null>>>({});
+  const track = useRef<Track | null>(null);
+  const muted = useRef(false);
+  const [audible, setAudible] = useState(false);
   const stop = stops[index];
   const next = stops[index + 1];
 
+  // Phones only allow sound that starts from a tap, so every change of music is made in a tap handler.
+  function playMusic(name: Track) {
+    track.current = name;
+    for (const key of ["invite", "walk"] as const) if (key !== name) music.current[key]?.pause();
+    if (muted.current) return;
+    music.current[name]?.play().then(() => setAudible(true), () => setAudible(false));
+  }
+
+  function toggleMusic() {
+    muted.current = audible;
+    if (!audible) return playMusic(track.current ?? "invite");
+    music.current[track.current ?? "invite"]?.pause();
+    setAudible(false);
+  }
+
+  // Silent while the page is in the background.
+  useEffect(() => {
+    const follow = () => {
+      const current = track.current && music.current[track.current];
+      if (!current || muted.current) return;
+      if (document.hidden) current.pause();
+      else current.play().catch(() => setAudible(false));
+    };
+    document.addEventListener("visibilitychange", follow);
+    return () => document.removeEventListener("visibilitychange", follow);
+  }, []);
+
   // Must be called straight from a tap, or phones refuse to play the video.
   function walk(to: number) {
+    playMusic("walk");
     setIndex(to);
     const video = videos.current[to];
     if (still || !video) return setPhase("arrived");
@@ -58,6 +91,7 @@ export function Journey({ stops, names, wording, celebrations, footer }: Props) 
   function showDetails() {
     videos.current[index]?.pause();
     setPhase("invite");
+    playMusic("invite");
     document.getElementById("celebrations")?.scrollIntoView({ behavior: "instant" });
   }
 
@@ -150,6 +184,8 @@ export function Journey({ stops, names, wording, celebrations, footer }: Props) 
     <div
       className={`cover fixed inset-0 overflow-y-auto scroll-smooth bg-night ${phase === "invite" ? "" : "is-gone"}`}
       inert={phase !== "invite"}
+      // The first tap anywhere on the invitation starts its melody.
+      onClick={() => track.current === null && playMusic("invite")}
     >
       <header className="mx-auto flex min-h-svh w-full max-w-md flex-col items-center justify-center px-10 py-12 text-center">
         <GuestGreeting className="mb-8 text-champagne" />
@@ -166,6 +202,21 @@ export function Journey({ stops, names, wording, celebrations, footer }: Props) 
       </section>
       {footer}
     </div>
+
+    {(["invite", "walk"] as const).map((name) => (
+      <audio key={name} ref={(element) => void (music.current[name] = element)} src={`/audio/${name}.m4a`} loop preload="auto" />
+    ))}
+    <button
+      type="button"
+      onClick={toggleMusic}
+      aria-label={audible ? "Turn music off" : "Turn music on"}
+      className="fixed right-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-10 flex h-11 w-11 items-center justify-center rounded-full border border-gold bg-night/80 text-champagne"
+    >
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <path d="M9 18V5l11-2v13M9 18a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0Zm11-2a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0Z" />
+        {!audible && <path d="M3 3l18 18" />}
+      </svg>
+    </button>
     </>
   );
 }
