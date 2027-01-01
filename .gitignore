@@ -1,0 +1,18 @@
+# Family details and originals stay local
+personal-md/
+assets-inbox/**
+!assets-inbox/**/
+!assets-inbox/**/.gitkeep
+
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.vercel
+
+# Full-size renders (web copies go in public/)
+renders/
+__pycache__/

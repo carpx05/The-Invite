@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night: #1e070c;
+  --color-burgundy: #5a0f22;
+  --color-gold: #b08d57;
+  --color-champagne: #e4cfa0;
+  --color-ivory: #f5efe2;
+  --color-silver: #c9ccd1;
+  --color-ink: #2a1a14;
+  --font-title: var(--font-cormorant), Georgia, serif;
+  --font-body: var(--font-jost), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--color-night);
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-ivory);
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+.btn {
+  display: inline-flex;
+  min-height: 48px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-gold);
+  padding: 0.75rem 1.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-champagne);
+  transition: background-color 0.2s;
+}
+.btn:hover:not(:disabled) { background: rgb(176 141 87 / 0.15); }
+.btn-primary { background: var(--color-champagne); color: var(--color-night); }
+.btn-primary:hover:not(:disabled) { background: var(--color-ivory); }
+.btn:disabled { opacity: 0.45; }
+
+/* The invitation blurs away to reveal the walkthrough. */
+.cover { transition: filter 1.2s ease, opacity 1.2s ease, visibility 0s; }
+.cover.is-gone { filter: blur(24px); opacity: 0; visibility: hidden; transition: filter 1.2s ease, opacity 1.2s ease, visibility 0s 1.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
+
+/* Each line of the event details rises in turn. */
+.details { visibility: hidden; transition: visibility 0s 0.4s; }
+.details > * { opacity: 0; translate: 0 18px; transition: opacity 0.6s ease, translate 0.6s ease; }
+.details.is-shown { visibility: visible; transition-delay: 0s; }
+.details.is-shown > * { opacity: 1; translate: 0 0; }
+.details.is-shown > :nth-child(2) { transition-delay: 0.15s; }
+.details.is-shown > :nth-child(3) { transition-delay: 0.3s; }
+.details.is-shown > :nth-child(4) { transition-delay: 0.45s; }
+.details.is-shown > :nth-child(5) { transition-delay: 0.6s; }
