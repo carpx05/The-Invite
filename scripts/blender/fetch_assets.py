@@ -4,9 +4,9 @@ import pathlib
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "assets-inbox" / "polyhaven"
-MODELS = ["brass_diya_lantern", "brass_pot_01", "brass_vase_01", "brass_vase_03", "brass_pan_01", "lantern_chandelier_01"]
-TEXTURES = ["red_sandstone_wall", "white_sandstone_blocks_02", "marble_01", "rosewood_veneer1", "velour_velvet"]
-HDRIS = ["qwantani_dawn_puresky"]
+MODELS = ["brass_diya_lantern", "brass_pot_01", "brass_pot_02", "brass_goblets", "brass_vase_01", "brass_vase_03", "brass_pan_01", "lantern_chandelier_01"]
+TEXTURES = ["red_sandstone_wall", "white_sandstone_blocks_02", "marble_01", "rosewood_veneer1", "velour_velvet", "yellow_plaster"]
+HDRIS = ["qwantani_dawn_puresky", "qwantani_mid_morning_puresky"]
 
 
 def get(url):

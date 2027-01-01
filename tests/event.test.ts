@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calendarUrl, formatDate, formatTime, formatWhen, guestName, isFilled, mapsUrl, shareableUrl, whatsappUrl } from "../lib/event.ts";
+import { calendarUrl, formatDate, formatTime, formatWhen, guestName, isFilled, mapsUrl, whatsappUrl } from "../lib/event.ts";
 
 const event = { title: "Jubilee", date: "2027-02-14", startTime: "19:00", endTime: "23:00", timeZone: "Asia/Kolkata", location: "Hall, Jaipur" };
 
@@ -56,8 +56,4 @@ test("guest name is cleaned and capped", () => {
   assert.equal(guestName("?to=शर्मा+परिवार"), "शर्मा परिवार");
   assert.equal(guestName(`?to=${"a".repeat(90)}`)!.length, 40);
   assert.equal(guestName(""), null);
-});
-
-test("shared link drops the recipient", () => {
-  assert.equal(shareableUrl("https://x.app/?to=Sharma#details"), "https://x.app/");
 });

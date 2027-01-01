@@ -1,8 +1,6 @@
 """Place 1: a temple mandap at dawn, for the Akhand Ramayan Path.
 
-blender -b -P scripts/blender/place_path.py -- [percent] [samples]     the still
-blender -b -P scripts/blender/place_path.py -- video [first] [last]   camera-move frames (resumable)
-"""
+Built into the shared venue by world.py."""
 import math
 import pathlib
 import random
@@ -15,17 +13,8 @@ from mathutils import Euler, Vector
 
 from common import *
 
-args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-VIDEO = bool(args) and args[0] == "video"
-if VIDEO:
-    FRAMES = 120  # 5 seconds at 24 per second
-    FIRST, LAST = (int(args[1]), int(args[2])) if len(args) > 2 else (1, FRAMES)
-    PERCENT, SAMPLES = 100, 80
-else:
-    PERCENT, SAMPLES = (int(args[0]) if args else 100), (int(args[1]) if len(args) > 1 else 256)
 rng = random.Random(25)
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
 # Materials
@@ -114,9 +103,11 @@ def arch(cx, y, half, spring, rise, top, depth, material, trim=True, cusps=5):
 
 
 # Floor and platform
-box("ground", (30, 30, 0.1), (0, 0, -0.05), wall, 0)
+LOW = -0.54  # the forecourt lies three steps below the mandap court
+box("ground", (30, 46, 0.1), (0, -10, LOW - 0.05), wall, 0)
+box("court", (30, 12.7, 0.52), (0, 3.65, -0.265), stone, 0)
 for i in range(-7, 8):
-    for j in range(-9, 6):
+    for j in range(-3, 6):
         box("tile", (0.797, 0.797, 0.02), (i * 0.8, j * 0.8, 0.005), marble, 0.003)
 box("step", (5.2, 4.6, 0.18), (0, 1.7, 0.09), marble)
 box("platform", (4.6, 4.0, 0.18), (0, 1.9, 0.27), marble)
@@ -212,39 +203,32 @@ diya_bowl = lathe("diya_bowl", [(0.0, 0.0), (0.035, 0.0), (0.028, 0.02), (0.075,
 scene.collection.objects.unlink(diya_bowl)
 
 
-def light(kind, location, energy, color, size=0.05, rotation=(0, 0, 0)):
-    data = bpy.data.lights.new(kind, kind)
-    data.energy, data.color = energy, color
-    if kind == "AREA":
-        data.size = size
-    elif kind == "POINT":
-        data.shadow_soft_size = size
-    else:
-        data.angle = size
-    obj = link(bpy.data.objects.new(kind, data))
-    obj.location, obj.rotation_euler = location, rotation
-    return obj
-
-
 def diya(x, y, z, scale=1.0):
     copy(diya_bowl, (x, y, z), scale=scale)
     copy(flame, (x, y, z + 0.05 * scale), scale=scale)
     light("POINT", (x, y - 0.02, z + 0.12 * scale), 3.0 * scale, (1.0, 0.5, 0.16), 0.02)
 
 
-for i in range(9):
-    diya(-1.6 + i * 0.4, -0.42, 0.18, 0.95)
+for x in (-1.6, -1.2, -0.8, 0.8, 1.2, 1.6):  # the middle is left clear to walk through
+    diya(x, -0.42, 0.18, 0.95)
 for x in (-0.45, 0.45):
     diya(x, 1.05, BASE + 0.435, 0.8)
 
-samai = load_model("brass_diya_lantern", 1.05)
+# A turned brass standing lamp, about a metre tall
+samai = lathe("samai", [(0.0, 0), (0.17, 0), (0.18, 0.04), (0.08, 0.09), (0.045, 0.14), (0.07, 0.2), (0.032, 0.26),
+                        (0.028, 0.55), (0.065, 0.6), (0.028, 0.65), (0.026, 0.86), (0.055, 0.9), (0.04, 0.94),
+                        (0.15, 0.99), (0.16, 1.02), (0.13, 1.025), (0.04, 1.0), (0.03, 1.09), (0.055, 1.13), (0.0, 1.22)],
+              brass, 64)
+scene.collection.objects.unlink(samai)
 pot = load_model("brass_pot_01", 0.38)
 vase = load_model("brass_vase_01", 0.55)
 pan = load_model("brass_pan_01", 0.09)
 for side in (-1, 1):
     copy(samai, (side * 0.98, 0.75, BASE))
     light("POINT", (side * 0.98, 0.6, BASE + 1.1), 9, (1.0, 0.55, 0.2), 0.05)
-    copy(flame, (side * 0.98, 0.72, BASE + 1.02), scale=1.3)
+    for k in range(5):
+        a = math.tau * k / 5 + 0.3
+        copy(flame, (side * 0.98 + 0.13 * math.cos(a), 0.75 + 0.13 * math.sin(a), BASE + 1.025), scale=0.8)
     copy(vase, (side * 1.95, -0.25, 0.18))
     for k in range(70):
         a, r = rng.uniform(0, math.tau), math.sqrt(rng.random()) * 0.17
@@ -294,24 +278,6 @@ for _ in range(900):
     obj.location = (x, y, z + rng.uniform(0, 0.008))
     obj.rotation_euler = (rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), rng.uniform(0, math.tau))
 
-# Light: dawn sky, a low sun through the windows, soft warm fill, a little haze
-world = bpy.data.worlds.new("dawn")
-scene.world = world
-world.use_nodes = True
-tree = world.node_tree
-env = tree.nodes.new("ShaderNodeTexEnvironment")
-env.image = bpy.data.images.load(str(ASSETS / "hdri" / "qwantani_dawn_puresky.hdr"))
-# Warm the sky towards sunrise colours.
-warm = tree.nodes.new("ShaderNodeMix")
-warm.data_type, warm.blend_type = "RGBA", "MULTIPLY"
-warm.inputs["Factor"].default_value = 1.0
-warm.inputs["B"].default_value = (1.0, 0.62, 0.45, 1)
-tree.links.new(env.outputs["Color"], warm.inputs["A"])
-tree.links.new(warm.outputs["Result"], tree.nodes["Background"].inputs["Color"])
-tree.nodes["Background"].inputs["Strength"].default_value = 0.3
-
-sun_direction = Vector((-0.28, -0.82, -0.5)).normalized()  # the way the light travels
-light("SUN", (2, 8, 6), 11.0, (1.0, 0.62, 0.32), math.radians(1.2), sun_direction.to_track_quat("-Z", "Y").to_euler())
 light("AREA", (-3.5, -4.5, 4.2), 42, (1.0, 0.74, 0.52), 3.0, (math.radians(62), 0, math.radians(-38)))
 light("AREA", (3.8, -3.0, 2.0), 22, (0.45, 0.55, 1.0), 2.0, (math.radians(80), 0, math.radians(52)))
 light("AREA", (0, 4.2, 4.0), 60, (1.0, 0.56, 0.26), 2.5, (math.radians(-100), 0, 0))
@@ -327,46 +293,93 @@ fog.node_tree.nodes.remove(fog.node_tree.nodes["Principled BSDF"])
 fog.node_tree.links.new(volume.outputs["Volume"], fog.node_tree.nodes["Material Output"].inputs["Volume"])
 haze.data.materials[0] = fog
 
-# Camera: portrait, level so the pillars stay upright
-camera = bpy.data.cameras.new("camera")
-camera.lens, camera.sensor_fit, camera.sensor_height = 36, "VERTICAL", 36
-camera.shift_y = 0.085
-camera.dof.use_dof, camera.dof.focus_distance, camera.dof.aperture_fstop = True, 7.6, 2.8
-cam = link(bpy.data.objects.new("camera", camera))
-cam.location, cam.rotation_euler = (0, -7.3, 1.95), (math.pi / 2, 0, 0)
-scene.camera = cam
+# The approach: stairs, a red runner, lamps, a flower-hung gateway and side columns
+for i, top in enumerate((-0.18, -0.36)):
+    box("stair", (4.6, 0.32, top - LOW), (0, -2.84 - i * 0.3, (top + LOW) / 2), marble, 0.012)
+for top, y in ((0.0, -2.68), (-0.18, -2.99), (-0.36, -3.29)):
+    tube("stair_edge", [(-2.3, y - 0.015, top), (2.3, y - 0.015, top)], 0.012, gold)
+for i in range(-7, 8):
+    for j in range(-28, -4):
+        box("tile", (0.797, 0.797, 0.02), (i * 0.8, j * 0.8 + 0.05, LOW + 0.005), marble, 0.003)
+box("runner", (1.5, 19.0, 0.012), (0, -12.8, LOW + 0.022), velvet, 0.003)
+for x in (-0.72, 0.72):
+    tube("runner_edge", [(x, -22.3, LOW + 0.034), (x, -3.35, LOW + 0.034)], 0.014, gold)
 
-scene.render.engine = "CYCLES"
-prefs = bpy.context.preferences.addons["cycles"].preferences
-prefs.compute_device_type = "OPTIX"
-prefs.get_devices()
-for device in prefs.devices:
-    device.use = device.type == "OPTIX"
-scene.cycles.device = "GPU"
-scene.cycles.samples = SAMPLES
-scene.cycles.use_denoising = True
-scene.cycles.sample_clamp_indirect = 8
-scene.render.resolution_x, scene.render.resolution_y = 1080, 1920
-scene.render.resolution_percentage = PERCENT
-scene.view_settings.view_transform = "AgX"
-scene.view_settings.look = "AgX - Medium High Contrast"
-scene.render.image_settings.file_format = "PNG"
-if VIDEO:
-    # Glide in from further back and settle on the still's viewpoint.
-    for frame in range(1, FRAMES + 1):
-        t = (frame - 1) / (FRAMES - 1)
-        eased = t * t * t * (t * (t * 6 - 15) + 10)
-        cam.location.y = -9.2 + (-7.3 - -9.2) * eased
-        cam.keyframe_insert("location", frame=frame)
-        camera.dof.focus_distance = 0.3 - cam.location.y
-        camera.dof.keyframe_insert("focus_distance", frame=frame)
-    scene.render.resolution_x, scene.render.resolution_y = 720, 1280
-    scene.render.use_persistent_data = True  # the scene is static, so reuse it between frames
-    scene.render.use_overwrite = False
-    scene.frame_start, scene.frame_end = FIRST, LAST
-    scene.render.filepath = str(ROOT / "renders" / "path-frames") + "/"
-    bpy.ops.render.render(animation=True)
-else:
-    scene.render.filepath = str(ROOT / "renders" / "place-path.png")
-    bpy.ops.render.render(write_still=True)
-print("RENDERED", scene.render.filepath)
+
+def raised(dz, build):
+    """Runs a builder and lifts or lowers everything it made."""
+    before = set(scene.collection.objects)
+    build()
+    for obj in set(scene.collection.objects) - before:
+        obj.location.z += dz
+
+
+for x in (-3.0, 3.0):
+    for y in (-5.2, -8.4, -15.2, -18.4):
+        raised(LOW - BASE, lambda: pillar(x, y))
+for n, y in enumerate((-5.2, -8.4, -15.2)):
+    height = LOW + 3.3
+    garland(blooms, (-3.0, y, height), (0, y, height), 0.45, seed=200 + n)
+    garland(blooms, (0, y, height), (3.0, y, height), 0.45, seed=210 + n)
+    for x in (-1.5, 0.0, 1.5):
+        garland(blooms, (x, y, height - (0.45 if x else 0)), (x, y, height - (0.95 if x else 0.45)), 0, seed=220 + n, block=3)
+
+
+def gateway():
+    y = -11.8
+    for side in (-1, 1):
+        box("gate_pier", (3.6, 0.5, 5.4), (side * 3.6, y + 0.25, 2.7), carved, 0.02)
+        box("gate_jamb", (0.2, 0.62, 2.9), (side * 1.82, y + 0.25, 1.45), stone, 0.03)
+    arch(0, y, 1.82, 2.9, 1.25, 5.4, 0.5, carved)
+    for z, h, d in ((5.45, 0.16, 0.75), (5.68, 0.3, 0.55)):
+        box("gate_cornice", (10.8, d, h), (0, y + 0.25, z), stone, 0.02)
+    for i in range(-20, 21):
+        box("gate_dentil", (0.07, 0.1, 0.12), (i * 0.15, y - 0.08, 5.35), stone, 0.008)
+    for x0, x1 in ((-1.82, 0.0), (0.0, 1.82)):
+        garland(blooms, (x0, y - 0.07, 4.3 if x0 else 4.75), (x1, y - 0.07, 4.75 if x0 else 4.3), 0.55, seed=int(x1 * 7) + 300)
+    for x in (-1.72, 1.72):
+        garland(blooms, (x, y - 0.07, 4.2), (x, y - 0.07, 1.4), 0, seed=int(x * 3) + 320, block=5)
+
+
+raised(LOW, gateway)
+
+for side in (-1, 1):
+    for y in [-4.1 - k * 2.3 for k in range(8)]:
+        copy(samai, (side * 1.3, y, LOW))
+        for k in range(5):
+            a = math.tau * k / 5 + 0.3
+            copy(flame, (side * 1.3 + 0.13 * math.cos(a), y + 0.13 * math.sin(a), LOW + 1.025), scale=0.8)
+        light("POINT", (side * 1.3, y - 0.15, LOW + 1.12), 7, (1.0, 0.52, 0.18), 0.05)
+    for k in range(34):
+        diya_bowl_y = -3.7 - k * 0.55
+        copy(diya_bowl, (side * 0.9, diya_bowl_y, LOW + 0.02), scale=0.8)
+        copy(flame, (side * 0.9, diya_bowl_y, LOW + 0.06), scale=0.8)
+    for y in (-6.6, -13.6, -16.8):
+        copy(vase, (side * 1.95, y, LOW))
+        for k in range(60):
+            a, r = rng.uniform(0, math.tau), math.sqrt(rng.random()) * 0.17
+            copy(rng.choice(blooms), (side * 1.95 + r * math.cos(a), y + r * math.sin(a), LOW + 0.57 + (0.17 - r) * 0.8),
+                 [rng.uniform(-0.6, 0.6) for _ in range(3)])
+    end = 3.5 if side < 0 else -4.5  # the right side opens onto the way to the next place
+    box("side_wall", (0.4, end + 22.5, 4.6), (side * 5.6, (end - 22.5) / 2, LOW + 2.3), wall, 0)
+    box("side_cap", (0.6, end + 22.5, 0.18), (side * 5.55, (end - 22.5) / 2, LOW + 4.66), stone, 0.02)
+    for k in range(13):
+        y = -21.0 + k * 1.9
+        if y + 1.5 > end:
+            continue
+        box("pilaster", (0.16, 0.3, 4.5), (side * 5.36, y, LOW + 2.25), carved, 0.02)
+        points = [(side * 5.38, y + 0.95 + u, LOW + z) for u, z in cusped_arch(0.55, 1.9, 0.75, 4)]
+        tube("niche", [(side * 5.38, y + 0.4, LOW + 0.7), *points, (side * 5.38, y + 1.5, LOW + 0.7)], 0.035, stone)
+        box("shelf", (0.24, 1.0, 0.07), (side * 5.32, y + 0.95, LOW + 0.72), stone, 0.01)
+        copy(diya_bowl, (side * 5.28, y + 0.95, LOW + 0.755), scale=1.3)
+        copy(flame, (side * 5.28, y + 0.95, LOW + 0.82), scale=1.6)
+        light("POINT", (side * 5.12, y + 0.95, LOW + 1.05), 6, (1.0, 0.5, 0.18), 0.08)
+
+for _ in range(1400):
+    x, y = rng.gauss(0, 1.1), rng.uniform(-22, -3.4)
+    obj = link(bpy.data.objects.new("fallen", rng.choice(fallen)))
+    obj.location = (x, y, LOW + (0.032 if abs(x) < 0.75 else 0.018) + rng.uniform(0, 0.008))
+    obj.rotation_euler = (rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), rng.uniform(0, math.tau))
+
+for y in (-6.0, -10.0, -15.0, -20.0):
+    light("AREA", (0, y, 4.4), 55, (1.0, 0.72, 0.48), 2.6)

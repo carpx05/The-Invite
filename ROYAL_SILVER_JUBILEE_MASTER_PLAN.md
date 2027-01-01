@@ -1,6 +1,6 @@
 # The Royal Silver Jubilee: Master Plan
 
-Status: **Place 1 still rendered (`renders/place-path.png`), awaiting your approval of the realism** before its camera move.  Pre-rendering confirmed.
+Status: **All four places built, with a 6 second walk to the mandap and 6 second turns between places**, awaiting review.
 Source brief: [plan.md](plan.md). Assets to supply: [ASSET_GUIDE.md](ASSET_GUIDE.md). Details to fill in: `.env` (template: [.env.example](.env.example)).
 
 ## 0. Current state and proposed changes to the brief
@@ -66,12 +66,12 @@ The guest travels from place to place. Each place belongs to one event and shows
 | Place 2: Haldi | Sunlit courtyard | Yellow drapes, marigolds, brass bowls of haldi, low seats | Bright late morning |
 | Place 3: Mehendi | Garden pavilion | Green and rose drapes, cushions, lanterns, planting | Golden afternoon |
 | Place 4: Celebration | Royal hall at night | Stage, garlands, chandeliers, cake, the silver 25 | Night, warm and grand |
-| Memories and farewell | Gallery, then courtyard | Photographs, closing words, RSVP, contact, share | Lamps and a few fireworks |
+| Memories and farewell | Gallery, then courtyard | Photographs, closing words, RSVP, contact | Lamps and a few fireworks |
 
 | Moment | Trigger | Motion | Duration |
 |--------|---------|--------|----------|
 | Doors open | Tap | Camera moves through the doors | about 4 s |
-| Between places | Swipe or "Next" | A single camera move from one place to the next | 4 to 6 s, skippable |
+| Between places | "Continue" | Turn towards the next courtyard and walk in through its flower-hung archway, in one unbroken shot | 6 s, skippable |
 | Within a place | Idle | Flames, petals and dust drawn live over the render | Loop |
 
 A menu jumps straight to any event, and "Skip to invitation" stays visible. With reduced motion on, places cross-fade as still images.
@@ -169,7 +169,7 @@ scripts/             image and model optimisation
 - [ ] Tap, swipe, back button; no horizontal overflow
 - [ ] Video: plays inline on iPhone, still-image fallback, tab switching, heat after 3 minutes
 - [ ] Sound: off by default, toggle works, complete without it
-- [ ] RSVP message, calendar entry (time zone), map pin, share sheet
+- [ ] RSVP message, calendar entry (time zone), map pin
 - [ ] Keyboard only, reduced motion, contrast
 - [ ] No console errors or broken assets
 

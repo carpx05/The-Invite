@@ -93,11 +93,3 @@ export function guestName(search: string) {
   const clean = raw.replace(/[^\p{L}\p{M}\p{N} .,&'-]/gu, "").replace(/\s+/g, " ").trim();
   return clean.slice(0, 40).trim() || null;
 }
-
-/** The link to pass on, without the recipient's name. */
-export function shareableUrl(href: string) {
-  const url = new URL(href);
-  url.search = "";
-  url.hash = "";
-  return url.toString();
-}
