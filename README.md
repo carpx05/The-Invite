@@ -1,4 +1,4 @@
-# The-Invite
+# the-silver-jubilee-invite
 
 A digital invitation for a 25th wedding anniversary.
 
